@@ -141,8 +141,8 @@ if st.button("Prediksi Kualitas Wine", type="primary"):
       st.metric("Skor Kualitas Wine", f"{hasil:.2f} / 10")
       st.success(f"Kategori: **{kategori_kualitas(hasil)}**")
 
-      # Visualisasi perbandingan input terhadap nilai rata-rata dataset
-      rata_rata = [10.42, 0.53, 0.66, 0.27]
+      # Visualisasi perbandingan input terhadap nilai rata-rata dataset (semua 5 parameter)
+      rata_rata = [10.42, 0.53, 0.66, 0.27, 0.9967]
       grafik = pd.DataFrame(
           {
               "Input Pengguna": [
@@ -150,10 +150,17 @@ if st.button("Prediksi Kualitas Wine", type="primary"):
                   volatile_acidity,
                   sulphates,
                   citric_acid,
+                  density,
               ],
               "Rata-rata Dataset": rata_rata,
           },
-          index=["Alcohol", "Volatile Acidity", "Sulphates", "Citric Acid"],
+          index=[
+              "Alcohol",
+              "Volatile Acidity",
+              "Sulphates",
+              "Citric Acid",
+              "Density",
+          ],
       )
       st.write("**Perbandingan Parameter dengan Rata-Rata Dataset:**")
       st.bar_chart(grafik)

@@ -62,7 +62,7 @@ with st.sidebar:
   st.header("ℹ️ Informasi Model")
   st.markdown("""
     - **Algoritma:** Multiple Linear Regression + StandardScaler
-    - **Dataset:** Red Wine Quality (1.599 sampel)
+    - **Dataset:** Red Wine Quality (1.599 baris)
     - **Jumlah Fitur:** 5 Atribut Kimia
     - **Target:** Quality (Skor 3–8)
     - **Metrik Evaluasi:**

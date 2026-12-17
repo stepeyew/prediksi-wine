@@ -70,6 +70,8 @@ with st.sidebar:
       - **RMSE:** 0.6329
       - **R²:** 0.3870
     """)
+    st.divider()
+    simulasi_error = st.checkbox("Simulasi Kegagalan Prediksi (Mode Uji)")
 
 # 5 Input Numerik
 col1, col2 = st.columns(2)
@@ -132,6 +134,8 @@ if st.button("Prediksi Kualitas Wine", type="primary"):
     # Inferensi dengan penanganan error
     try:
       df_input = pd.DataFrame([nilai], columns=FITUR)
+      if simulasi_error:
+        df_input["alcohol"] = "data_rusak"  # Memancing error tipe data
       hasil = float(model.predict(df_input)[0])
     except Exception as e:
       st.error(f"Terjadi kesalahan saat melakukan prediksi: {e}")

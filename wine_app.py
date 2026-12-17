@@ -106,7 +106,7 @@ with col2:
 if st.button("Prediksi Kualitas Wine", type="primary"):
   # Mengubah input teks alcohol menjadi angka (menangkap error jika diisi huruf)
   try:
-    alcohol = float(alcohol_input)
+    alcohol = float(alcohol_input.replace(",", "."))
   except ValueError:
     st.error(
         "Gagal memproses input: Nilai Alcohol harus berupa angka, bukan"

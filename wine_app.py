@@ -15,7 +15,6 @@ FITUR = [
     "density",
 ]
 
-# Rentang wajar berdasarkan dataset latih
 RENTANG_LATIH = {
     "alcohol": (8.4, 14.9),
     "volatile acidity": (0.12, 1.58),
@@ -38,7 +37,6 @@ def kategori_kualitas(skor):
   return "Tinggi (Premium Quality)"
 
 
-# Penanganan error pemuatan model
 try:
   model = muat_model(MODEL_PATH)
 except FileNotFoundError:
@@ -57,8 +55,6 @@ st.write(
     " 0–10)."
 )
 
-# Sidebar informasi singkat model
-# Sidebar informasi singkat model
 with st.sidebar:
   st.header("ℹ️ Informasi Model")
   st.markdown("""
@@ -72,48 +68,63 @@ with st.sidebar:
       - **R²:** 0.3870
     """)
 
-# 5 Input Numerik
+# Mengambil nilai terakhir dari URL jika halaman baru saja di-refresh
+qp = st.query_params
+def_alc = float(qp.get("alc", 10.5))
+def_va = float(qp.get("va", 0.50))
+def_sul = float(qp.get("sul", 0.65))
+def_ca = float(qp.get("ca", 0.25))
+def_den = float(qp.get("den", 0.9967))
+
 col1, col2 = st.columns(2)
 with col1:
-  alcohol_input = st.text_input("Alcohol (%)", value="10.5")
+  alcohol = st.number_input(
+      "Alcohol (%)", min_value=0.0, max_value=20.0, value=def_alc, step=0.1
+  )
   volatile_acidity = st.number_input(
       "Volatile Acidity (g/dm³)",
       min_value=0.0,
       max_value=2.0,
-      value=0.50,
+      value=def_va,
       step=0.01,
   )
   sulphates = st.number_input(
-      "Sulphates (g/dm³)", min_value=0.0, max_value=3.0, value=0.65, step=0.01
+      "Sulphates (g/dm³)",
+      min_value=0.0,
+      max_value=3.0,
+      value=def_sul,
+      step=0.01,
   )
 with col2:
   citric_acid = st.number_input(
       "Citric Acid (g/dm³)",
       min_value=0.0,
       max_value=1.5,
-      value=0.25,
+      value=def_ca,
       step=0.01,
   )
   density = st.number_input(
       "Density (g/cm³)",
       min_value=0.9000,
       max_value=1.1000,
-      value=0.9967,
+      value=def_den,
       step=0.0001,
       format="%.4f",
   )
 
+# Jika tombol diklik, simpan status ke URL
 if st.button("Prediksi Kualitas Wine", type="primary"):
-  # Mengubah input teks alcohol menjadi angka (menangkap error jika diisi huruf)
-  try:
-    alcohol = float(alcohol_input.replace(",", "."))
-  except ValueError:
-    st.error(
-        "Gagal memproses input: Nilai Alcohol harus berupa angka, bukan"
-        " huruf/teks."
-    )
-    st.stop()
+  st.query_params.update({
+      "alc": str(alcohol),
+      "va": str(volatile_acidity),
+      "sul": str(sulphates),
+      "ca": str(citric_acid),
+      "den": str(density),
+      "run": "1",
+  })
 
+# Tampilkan hasil prediksi jika tombol diklik atau status 'run=1' masih ada di URL
+if st.query_params.get("run") == "1":
   nilai = {
       "alcohol": alcohol,
       "volatile acidity": volatile_acidity,
@@ -122,11 +133,11 @@ if st.button("Prediksi Kualitas Wine", type="primary"):
       "density": density,
   }
 
-  # Validasi input nol semua
   if alcohol == 0 and volatile_acidity == 0 and sulphates == 0:
-    st.error("Parameter utama bernilai 0. Masukkan karakteristik wine yang valid.")
+    st.error(
+        "Parameter utama bernilai 0. Masukkan karakteristik wine yang valid."
+    )
   else:
-    # Peringatan jika input di luar rentang latih
     luar = [
         f
         for f, (bawah, atas) in RENTANG_LATIH.items()
@@ -138,7 +149,6 @@ if st.button("Prediksi Kualitas Wine", type="primary"):
           " Hasil prediksi mungkin kurang akurat."
       )
 
-    # Inferensi dengan penanganan error
     try:
       df_input = pd.DataFrame([nilai], columns=FITUR)
       hasil = float(model.predict(df_input)[0])
@@ -150,7 +160,6 @@ if st.button("Prediksi Kualitas Wine", type="primary"):
       st.metric("Skor Kualitas Wine", f"{hasil:.2f} / 10")
       st.success(f"Kategori: **{kategori_kualitas(hasil)}**")
 
-      # Visualisasi perbandingan input terhadap nilai rata-rata dataset (semua 5 parameter)
       rata_rata = [10.42, 0.53, 0.66, 0.27, 0.9967]
       grafik = pd.DataFrame(
           {
